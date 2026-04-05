@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suvepa Kadai</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/x-icon" href="/logo.png">   
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fafaf8;--surface:#fff;--text:#1a1a1a;--muted:#888;
+  --border:#e8e8e4;--tag-bg:#f0ede8;
+}
+body{font-family:'Jost',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-weight:300}
+
+/* HEADER */
+header{padding:22px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:100}
+.logo{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;letter-spacing:.12em;text-transform:uppercase}
+.logo em{font-style:italic}
+/* .logo {
+ position: absolute;
+ right: 70px;
+ left: 70px;
+ text-align: center;
+ z-index: 10;
+ margin: auto;
+ max-width: 600px;
+} */
+.header-right{display:flex;gap:16px;align-items:center}
+.item-count{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.admin-btn{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--text);color:#fff;border:none;padding:10px 20px;cursor:pointer;transition:opacity .2s}
+.admin-btn:hover{opacity:.7}
+
+/* HERO */
+.hero{padding:48px 32px 36px;border-bottom:1px solid var(--border)}
+.hero-eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,6vw,72px);font-weight:300;line-height:1.05}
+.hero-title em{font-style:italic}
+
+/* FILTER */
+.filter-bar{padding:16px 32px;border-bottom:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.filter-chip{font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.06em;padding:7px 16px;border:1px solid var(--border);background:transparent;cursor:pointer;transition:all .2s;color:var(--text)}
+.filter-chip:hover,.filter-chip.active{background:var(--text);color:#fff;border-color:var(--text)}
+
+/* GRID */
+.grid-wrapper{padding:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px}
+
+/* CARD */
+.card{background:var(--surface);cursor:pointer;position:relative;overflow:hidden}
+.card-img-wrap{aspect-ratio:3/4;overflow:hidden;background:var(--tag-bg);position:relative}
+.card-img-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94)}
+.card:hover .card-img-wrap img{transform:scale(1.04)}
+.card-badge{position:absolute;top:12px;left:12px;background:#fff;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;font-weight:500}
+.card-body{padding:16px 18px 20px;border-top:1px solid var(--border)}
+.card-name{font-size:14px;letter-spacing:.03em;margin-bottom:6px;font-weight:400}
+.card-meta{display:flex;justify-content:space-between;align-items:center}
+.card-cat{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.card-price{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300}
+
+/* EMPTY */
+.empty-state{grid-column:1/-1;text-align:center;padding:80px 20px}
+.empty-state .big{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--border);margin-bottom:16px}
+.empty-state p{color:var(--muted);font-size:14px;letter-spacing:.04em}
+
+/* OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:16px}
+.overlay.open{display:flex}
+
+/* PASSWORD MODAL */
+.pw-modal{background:#fff;width:100%;max-width:360px;padding:44px 36px;animation:slideUp .3s ease}
+.pw-modal h2{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;margin-bottom:6px}
+.pw-modal p{font-size:13px;color:var(--muted);margin-bottom:24px}
+.pw-modal input{width:100%;font-family:'Jost',sans-serif;font-size:14px;padding:13px 15px;border:1px solid var(--border);background:var(--bg);outline:none;margin-bottom:12px;letter-spacing:.06em;transition:border-color .2s}
+.pw-modal input:focus{border-color:var(--text)}
+.pw-modal input.shake{animation:shake .3s ease}
+.pw-error{font-size:12px;color:#c0392b;margin-bottom:12px;display:none}
+.btn-row{display:flex;gap:10px}
+.btn-primary{flex:1;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--text);color:#fff;border:none;padding:13px;cursor:pointer;transition:opacity .2s}
+.btn-primary:hover{opacity:.75}
+.btn-ghost{font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--text);border:1px solid var(--border);padding:13px 18px;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:var(--text)}
+
+/* CRUD PANEL */
+.crud-panel{background:#fff;width:100%;max-width:520px;max-height:93vh;overflow-y:auto;animation:slideUp .3s ease}
+.panel-header{padding:22px 28px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:5}
+.panel-header h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300}
+.panel-tabs{display:flex;border-bottom:1px solid var(--border);position:sticky;top:67px;background:#fff;z-index:4}
+.tab-btn{flex:1;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:transparent;border:none;border-bottom:2px solid transparent;padding:14px 10px;cursor:pointer;color:var(--muted);transition:all .2s}
+.tab-btn.active{color:var(--text);border-bottom-color:var(--text)}
+.tab-content{display:none;padding:24px 28px 32px}
+.tab-content.active{display:block}
+
+/* FORM */
+.field{margin-bottom:18px}
+.field label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;font-family:'Jost',sans-serif;font-size:14px;padding:12px 14px;border:1px solid var(--border);background:var(--bg);outline:none;transition:border-color .2s;color:var(--text);-webkit-appearance:none;appearance:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--text)}
+.field textarea{resize:vertical;min-height:72px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* DROP ZONE */
+.drop-zone{border:2px dashed var(--border);background:var(--bg);aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all .2s;position:relative;overflow:hidden;cursor:pointer}
+.drop-zone.dragover,.drop-zone:hover{border-color:var(--text);background:#f5f3f0}
+.dz-icon{font-size:28px;margin-bottom:8px;opacity:.45;pointer-events:none}
+.dz-text{font-size:13px;color:var(--muted);letter-spacing:.04em;pointer-events:none}
+.dz-sub{font-size:11px;color:#ccc;margin-top:3px;pointer-events:none}
+.dz-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.dz-change{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;color:#fff;font-size:12px;letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
+.drop-zone:hover .dz-change{opacity:1}
+
+.success-msg{display:none;font-size:13px;color:#27ae60;margin-top:12px;text-align:center;padding:10px;background:#f0faf4;border:1px solid #b7e4c7}
+.err-msg{display:none;font-size:13px;color:#c0392b;margin-top:10px;text-align:center}
+
+/* MANAGE LIST */
+.search-bar{display:flex;gap:8px;margin-bottom:18px}
+.search-bar input{flex:1;font-family:'Jost',sans-serif;font-size:13px;padding:10px 14px;border:1px solid var(--border);background:var(--bg);outline:none;transition:border-color .2s}
+.search-bar input:focus{border-color:var(--text)}
+.item-list{display:flex;flex-direction:column;gap:8px}
+.item-row{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--border);background:var(--bg)}
+.item-row img{width:42px;height:54px;object-fit:cover;flex-shrink:0}
+.item-row-info{flex:1;min-width:0}
+.item-row-name{font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-row-price{font-size:12px;color:var(--muted)}
+.item-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-edit,.btn-del{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.06em;padding:6px 12px;border:1px solid var(--border);background:#fff;cursor:pointer;transition:all .2s}
+.btn-edit:hover{background:var(--text);color:#fff;border-color:var(--text)}
+.btn-del:hover{background:#c0392b;color:#fff;border-color:#c0392b}
+.no-items{text-align:center;padding:36px 20px;color:var(--muted);font-size:13px}
+
+.edit-banner{background:#fffbe6;border:1px solid #ffe58f;padding:10px 14px;font-size:12px;color:#856404;margin-bottom:18px;display:none}
+
+/* LIGHTBOX */
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:300;align-items:center;justify-content:center;padding:16px}
+.lightbox.open{display:flex}
+.lb-inner{display:flex;background:#fff;max-width:860px;width:100%;animation:slideUp .3s ease;max-height:90vh;overflow:hidden}
+.lb-img{width:52%;flex-shrink:0}
+.lb-img img{width:100%;height:100%;object-fit:cover;display:block}
+.lb-info{padding:36px 32px;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto;position:relative}
+.lb-tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.lb-name{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;line-height:1.1;margin-bottom:14px}
+.lb-desc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px;flex:1}
+.lb-price{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:300;margin-bottom:20px}
+.lb-close{position:absolute;top:16px;right:16px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);padding:4px}
+.lb-close:hover{color:var(--text)}
+
+footer{border-top:1px solid var(--border);padding:22px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+footer span{font-size:12px;color:var(--muted);letter-spacing:.06em}
+
+@keyframes slideUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+@media(max-width:600px){
+  header{padding:16px 20px}
+  .hero{padding:32px 20px 24px}
+  .filter-bar,.grid-wrapper{padding:12px 20px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:1px}
+  .lb-inner{flex-direction:column;max-height:92vh}
+  .lb-img{width:100%;height:220px}
+  .lb-info{padding:20px 18px}
+  .lb-name{font-size:24px}
+  footer,.panel-header{padding:16px 20px}
+  .tab-content{padding:18px 20px 28px}
+  .row-2{grid-template-columns:1fr}
+  .panel-tabs{top:61px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><a href="/"><img src="../logo.png" height="80" width="80" /></a></div>
+
+  <div class="header-right">
+    <span class="item-count" id="itemCount">0 pieces</span>
+    <button class="admin-btn" onclick="openAdminGate()">Manage ↗</button>
+  </div>
+</header>
+
+<section class="hero">
+  <p class="hero-eyebrow"> Premium Suvepa Kadai Collections — 2026</p>
+  <h1 class="hero-title">Curated<br><em>Collections</em></h1><br>
+  <h1 class="contact"><img src="wa.svg" height="30" width="30"> Whatsapp<br><em><a href="whatsapp://send?phone=+919080983822&text=example">+91 9080983822</a></p> <br><a href="whatsapp://send?phone=+916383945529&text=example">+91 6383945529</a></p></em></h1>
+</section>
+
+<div class="filter-bar">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-chip active" onclick="filterItems(this,'all')">All</button>
+  <button class="filter-chip" onclick="filterItems(this,'Co-ords')">Co-ords</button>
+  <button class="filter-chip" onclick="filterItems(this,'Kurtis')">Kurtis</button>
+  <button class="filter-chip" onclick="filterItems(this,'A-Line Umberla Top')">A-Line Umberla Top</button>
+  <button class="filter-chip" onclick="filterItems(this,'Short top & Tunics')">Short top & Tunics</button>
+  <button class="filter-chip" onclick="filterItems(this,'Maternity Wears')">Maternity Wears</button>
+  <button class="filter-chip" onclick="filterItems(this,'Nighties')">Nighties</button>
+  <button class="filter-chip" onclick="filterItems(this,'Designer Sarees')">Designer Sarees </button>
+  <button class="filter-chip" onclick="filterItems(this,'Silk Sarees')">Silk Sarees</button>
+  <button class="filter-chip" onclick="filterItems(this,'3 piecs Set')">3 piecs Set </button>
+  <button class="filter-chip" onclick="filterItems(this,'Gowns')">Gowns </button>
+  <button class="filter-chip" onclick="filterItems(this,'Plastics')">Plastics</button>
+  <button class="filter-chip" onclick="filterItems(this,'Home Made Masalas')">Home Made Masalas </button>
+  <button class="filter-chip" onclick="filterItems(this,'Hair Care')">Hair Care</button>
+</div>
+
+<main class="grid-wrapper">
+  <div class="grid" id="catalogGrid"></div>
+</main>
+
+<footer>
+  <span>Suvepa Kadai — Mothers Touch </span>
+  <span id="footerCount">0 items</span>
+  <span>© 2026-2027 suvepakadai All rights reserved. <br> Developed by <a href="https://cyberphoenix.in" target="_blank">Cyberphoenix</a></span>
+</footer>
+
+<!-- PASSWORD OVERLAY -->
+<div class="overlay" id="pwOverlay" onclick="if(event.target===this)closeOverlay('pwOverlay')">
+  <div class="pw-modal">
+    <h2>Admin Access</h2>
+    <p>Enter your password to manage items.</p>
+    <input type="password" id="pwInput" placeholder="Password" onkeydown="if(event.key==='Enter')checkPw()">
+    <div class="pw-error" id="pwError">Wrong password. Try again.</div>
+    <div class="btn-row">
+      <button class="btn-ghost" onclick="closeOverlay('pwOverlay')">Cancel</button>
+      <button class="btn-primary" onclick="checkPw()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- CRUD PANEL -->
+<div class="overlay" id="crudOverlay" onclick="if(event.target===this)closeOverlay('crudOverlay')">
+  <div class="crud-panel">
+    <div class="panel-header">
+      <h2>Manage Catalog</h2>
+      <button class="btn-ghost" onclick="closeOverlay('crudOverlay')" style="padding:8px 14px">✕ Close</button>
+    </div>
+    <div class="panel-tabs">
+      <button class="tab-btn active" id="tab-add"    onclick="switchTab('add')">➕ Add / Edit</button>
+      <button class="tab-btn"        id="tab-manage" onclick="switchTab('manage')">📋 All Items</button>
+    </div>
+
+    <!-- ADD / EDIT TAB -->
+    <div class="tab-content active" id="content-add">
+      <div class="edit-banner" id="editBanner">✏️ You are editing an item — update fields and click <b>Update Item</b>.</div>
+
+      <div class="field">
+        <label>Product Image <span id="imgStar" style="color:#c0392b">*</span></label>
+        <!-- Drop zone — clicking it also triggers file picker via JS -->
+        <div class="drop-zone" id="dropZone">
+          <span id="dzIcon" class="dz-icon">🖼️</span>
+          <span id="dzText" class="dz-text">Drag &amp; drop image here</span>
+          <span id="dzSub"  class="dz-sub">or tap to browse · JPG · PNG · WEBP</span>
+          <div class="dz-change" id="dzChange">Change Photo</div>
+        </div>
+        <!-- Hidden real file input -->
+        <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileInput(event)">
+      </div>
+
+      <div class="field">
+        <label>Item Name *</label>
+        <input type="text" id="fName" placeholder="e.g. Ivory Linen Dress">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Category *</label>
+          <select id="fCategory">
+            <option value="Co-ords">Co-ords</option>
+            <option value="Kurtis">Kurtis</option>
+            <option value="A-Line Umberla Top" selected>A-Line Umberla Top</option>
+            <option value="Short top & Tunics">Short top & Tunics</option>
+            <option value="Maternity Wears">Maternity Wears</option>
+            <option value="Nighties">Nighties</option>
+            <option value="Designer Sarees">Designer Sarees</option>
+            <option value="Silk Sarees">Silk Sarees</option>
+            <option value="3 piecs Set">3 piecs Set</option>
+            <option value="Gowns">Gowns</option>
+            <option value="Plastics">Plastics</option>
+            <option value="Home Made Masalas">Home Made Masalas</option>
+            <option value="Hair Care">Hair Care</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Price (₹) *</label>
+          <input type="number" id="fPrice" placeholder="e.g. 1499" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea id="fDesc" placeholder="Fabric, size info, care instructions..."></textarea>
+      </div>
+      <div class="field">
+        <label>Badge / Tag</label>
+        <input type="text" id="fTag" placeholder="e.g. New, Bestseller, Sale">
+      </div>
+
+      <button class="btn-primary" id="submitBtn" style="width:100%;padding:14px" onclick="submitItem()">Add to Catalog</button>
+      <div style="margin-top:10px;display:none" id="cancelWrap">
+        <button class="btn-ghost" style="width:100%;padding:12px" onclick="cancelEdit()">✕ Cancel Edit</button>
+      </div>
+      <div class="success-msg" id="successMsg"></div>
+      <div class="err-msg"     id="errMsg"></div>
+    </div>
+
+    <!-- MANAGE TAB -->
+    <div class="tab-content" id="content-manage">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search by name or category…" oninput="renderManageList()">
+      </div>
+      <div class="item-list" id="manageList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="if(event.target===this)closeOverlay('lightbox')">
+  <div class="lb-inner">
+    <div class="lb-img"><img id="lbImg" src="" alt=""></div>
+    <div class="lb-info">
+      <button class="lb-close" onclick="closeOverlay('lightbox')">×</button>
+      <div>
+        <div class="lb-tag"  id="lbTag"></div>
+        <div class="lb-name" id="lbName"></div>
+        <div class="lb-desc" id="lbDesc"></div>
+      </div>
+      <div class="lb-price" id="lbPrice"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─── CONFIG ─── */
+const ADMIN_PASSWORD = "studio2026"; // ← change this
+const STORAGE_KEY    = "studio_catalog_v2";
+
+/* ─── STATE ─── */
+let items         = [];
+let currentFilter = "all";
+let currentImg    = null;  // base64
+let editingId     = null;  // null = create mode
+
+/* ════════════════════════════
+   FILE INPUT — works on every
+   browser and mobile device
+════════════════════════════ */
+const dropZone  = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+// Clicking the drop zone manually triggers the hidden input
+dropZone.addEventListener('click', () => fileInput.click());
+
+// Handle file selected via picker
+function handleFileInput(e) {
+  const file = e.target.files[0];
+  if (file) readImage(file);
+  fileInput.value = ''; // reset so same file can be chosen again
+}
+
+// Drag & drop
+dropZone.addEventListener('dragenter', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', ()=> dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) readImage(file);
+});
+
+function readImage(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    currentImg = ev.target.result;
+    setDzPreview(currentImg);
+  };
+  reader.readAsDataURL(file);
+}
+
+function setDzPreview(src) {
+  document.getElementById('dzIcon').style.display = 'none';
+  document.getElementById('dzText').style.display = 'none';
+  document.getElementById('dzSub').style.display  = 'none';
+  document.getElementById('imgStar').style.display= 'none';
+  let img = dropZone.querySelector('.dz-preview');
+  if (!img) {
+    img = document.createElement('img');
+    img.className = 'dz-preview';
+    dropZone.prepend(img);
+  }
+  img.src = src;
+}
+
+function clearDz() {
+  const prev = dropZone.querySelector('.dz-preview');
+  if (prev) prev.remove();
+  ['dzIcon','dzText','dzSub','imgStar'].forEach(id =>
+    document.getElementById(id).style.display = '');
+  currentImg = null;
+}
+
+/* ════════════════════════════
+   STORAGE
+════════════════════════════ */
+function loadItems() {
+  try { items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { items = []; }
+  renderGrid();
+}
+function saveItems() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+/* ════════════════════════════
+   RENDER CATALOG GRID
+════════════════════════════ */
+function renderGrid() {
+  const grid     = document.getElementById('catalogGrid');
+  const filtered = currentFilter === 'all'
+    ? items
+    : items.filter(i => i.category === currentFilter);
+  const n = items.length;
+  document.getElementById('itemCount').textContent   = n + (n===1?' piece':' pieces');
+  document.getElementById('footerCount').textContent = n + ' items';
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="big">✦</div>
+      <p>${!n
+        ? 'No items yet.<br>Tap <b>Manage ↗</b> to add your first piece.'
+        : 'No items in this category.'}</p></div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(item => `
+    <div class="card" onclick='openLightbox(${JSON.stringify(item).replace(/'/g,"&#39;")})'>
+      <div class="card-img-wrap">
+        <img src="${item.image}" alt="${item.name}" loading="lazy">
+        ${item.tag?`<span class="card-badge">${item.tag}</span>`:''}
+      </div>
+      <div class="card-body">
+        <div class="card-name">${item.name}</div>
+        <div class="card-meta">
+          <span class="card-cat">${item.category}</span>
+          <span class="card-price">₹${Number(item.price).toLocaleString('en-IN')}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* ════════════════════════════
+   FILTER
+════════════════════════════ */
+function filterItems(el, cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderGrid();
+}
+
+/* ════════════════════════════
+   PASSWORD GATE
+════════════════════════════ */
+function openAdminGate() {
+  document.getElementById('pwInput').value = '';
+  document.getElementById('pwInput').classList.remove('shake');
+  document.getElementById('pwError').style.display = 'none';
+  document.getElementById('pwOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('pwInput').focus(), 100);
+}
+function checkPw() {
+  if (document.getElementById('pwInput').value === ADMIN_PASSWORD) {
+    closeOverlay('pwOverlay');
+    cancelEdit();
+    switchTab('add');
+    document.getElementById('crudOverlay').classList.add('open');
+  } else {
+    const inp = document.getElementById('pwInput');
+    inp.classList.remove('shake');
+    void inp.offsetWidth;
+    inp.classList.add('shake');
+    document.getElementById('pwError').style.display = 'block';
+    inp.value = '';
+  }
+}
+
+/* ════════════════════════════
+   TABS
+════════════════════════════ */
+function switchTab(tab) {
+  ['add','manage'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('content-'+t).classList.toggle('active', t===tab);
+  });
+  if (tab === 'manage') renderManageList();
+}
+
+/* ════════════════════════════
+   CREATE / UPDATE
+════════════════════════════ */
+function submitItem() {
+  const name     = document.getElementById('fName').value.trim();
+  const price    = document.getElementById('fPrice').value.trim();
+  const category = document.getElementById('fCategory').value;
+  const desc     = document.getElementById('fDesc').value.trim();
+  const tag      = document.getElementById('fTag').value.trim();
+  hideMessages();
+
+  if (!name)                          return showErr('Please enter an item name.');
+  if (!price)                         return showErr('Please enter a price.');
+  if (!currentImg && editingId===null) return showErr('Please add a product image (drag it onto the box above).');
+
+  if (editingId !== null) {
+    // UPDATE
+    const idx = items.findIndex(i => i.id === editingId);
+    if (idx > -1) items[idx] = { ...items[idx], name, price, category, desc, tag,
+      image: currentImg || items[idx].image, updatedAt: new Date().toISOString() };
+    saveItems(); renderGrid(); renderManageList();
+    showSuccess('✓ Item updated!');
+    cancelEdit();
+  } else {
+    // CREATE
+    items.unshift({ id: Date.now(), name, price, category, desc, tag,
+      image: currentImg, createdAt: new Date().toISOString() });
+    saveItems(); renderGrid();
+    showSuccess('✓ Item added to your catalog!');
+    resetForm();
+  }
+}
+
+/* ════════════════════════════
+   READ — manage list
+════════════════════════════ */
+function renderManageList() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const filtered = items.filter(i =>
+    i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q));
+  const list = document.getElementById('manageList');
+  if (!filtered.length) {
+    list.innerHTML = `<div class="no-items">${items.length?'No matching items.':'No items yet.'}</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(item => `
+    <div class="item-row">
+      <img src="${item.image}" alt="${item.name}">
+      <div class="item-row-info">
+        <div class="item-row-name">${item.name}</div>
+        <div class="item-row-price">₹${Number(item.price).toLocaleString('en-IN')} · ${item.category}</div>
+      </div>
+      <div class="item-actions">
+        <button class="btn-edit" onclick="startEdit(${item.id})">Edit</button>
+        <button class="btn-del"  onclick="deleteItem(${item.id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ════════════════════════════
+   EDIT — load item into form
+════════════════════════════ */
+function startEdit(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  editingId  = id;
+  currentImg = item.image;
+
+  document.getElementById('fName').value     = item.name;
+  document.getElementById('fPrice').value    = item.price;
+  document.getElementById('fCategory').value = item.category;
+  document.getElementById('fDesc').value     = item.desc || '';
+  document.getElementById('fTag').value      = item.tag  || '';
+  setDzPreview(item.image);
+
+  document.getElementById('editBanner').style.display = 'block';
+  document.getElementById('cancelWrap').style.display = 'block';
+  document.getElementById('submitBtn').textContent    = 'Update Item';
+  hideMessages();
+  switchTab('add');
+  document.querySelector('.crud-panel').scrollTop = 0;
+}
+
+/* ════════════════════════════
+   DELETE
+════════════════════════════ */
+function deleteItem(id) {
+  const item = items.find(i => i.id === id);
+  if (!item || !confirm(`Delete "${item.name}"? This cannot be undone.`)) return;
+  items = items.filter(i => i.id !== id);
+  saveItems(); renderGrid(); renderManageList();
+  if (editingId === id) cancelEdit();
+}
+
+/* ════════════════════════════
+   CANCEL EDIT
+════════════════════════════ */
+function cancelEdit() {
+  editingId = null;
+  resetForm();
+  document.getElementById('editBanner').style.display = 'none';
+  document.getElementById('cancelWrap').style.display = 'none';
+  document.getElementById('submitBtn').textContent    = 'Add to Catalog';
+  hideMessages();
+}
+
+function resetForm() {
+  document.getElementById('fName').value     = '';
+  document.getElementById('fPrice').value    = '';
+  document.getElementById('fDesc').value     = '';
+  document.getElementById('fTag').value      = '';
+  document.getElementById('fCategory').value = 'A-Line Umberla Top';
+  clearDz();
+}
+
+/* ════════════════════════════
+   LIGHTBOX
+════════════════════════════ */
+function openLightbox(item) {
+  document.getElementById('lbImg').src            = item.image;
+  document.getElementById('lbName').textContent   = item.name;
+  document.getElementById('lbTag').textContent    = (item.tag||item.category).toUpperCase();
+  document.getElementById('lbDesc').textContent   = item.desc || 'Available in store. Contact us for more details.';
+  document.getElementById('lbPrice').textContent  = '₹' + Number(item.price).toLocaleString('en-IN');
+  document.getElementById('lightbox').classList.add('open');
+}
+
+/* ════════════════════════════
+   HELPERS
+════════════════════════════ */
+function closeOverlay(id) { document.getElementById(id).classList.remove('open'); }
+function showSuccess(msg) {
+  const el = document.getElementById('successMsg');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+function showErr(msg) {
+  const el = document.getElementById('errMsg');
+  el.textContent = msg; el.style.display = 'block';
+}
+function hideMessages() {
+  document.getElementById('successMsg').style.display = 'none';
+  document.getElementById('errMsg').style.display     = 'none';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape')
+    ['lightbox','crudOverlay','pwOverlay'].forEach(closeOverlay);
+});
+
+/* ─── INIT ─── */
+loadItems();
+</script>
+</body>
+</html>
